@@ -1,0 +1,258 @@
+project: bountybot
+description: >
+  AI-powered bug-bounty companion in Python.  Roadmap: bootstrap
+  → program evaluation → recon → scanning → exploitation
+  → post-exploitation → reporting → CI/CD → telemetry → community.
+
+# Task Status Legend:
+# - TODO: Not started
+# - IN_PROGRESS: Currently being worked on
+# - DONE: Completed and tested
+# - BLOCKED: Waiting on dependencies
+
+# ─────────────────────────────────────────────────────────────
+# 0 ✱  Secrets, API smoke-test, & helper util
+# ─────────────────────────────────────────────────────────────
+tasks:
+  - id: 1
+    name: bootstrap-openai
+    status: DONE
+    dependencies: []
+    prompt: |
+      1. Create `.env.example` with:
+           OPENAI_API_KEY=sk-REPLACE_ME
+           DAILY_OPENAI_BUDGET_USD=2
+      2. Append `.env` to `.gitignore`.
+      3. Add `python-dotenv` to `pyproject.toml`.
+      4. Create `bountybot/utils/secrets.py`:
+           • load .env
+           • expose get_openai_client()
+           • expose budget_guard(num_tokens): raises if daily budget exceeded.
+      5. Create `scripts/test_openai.py`:
+           • calls ChatCompletion(system="ping bot", user="ping")
+           • writes JSON to `bountybot/data/openai_ping.json`.
+    output:
+      - .env.example
+      - bountybot/utils/secrets.py
+      - scripts/test_openai.py
+
+# ─────────────────────────────────────────────────────────────
+# 0-bis  Program-selection helper (optional but requested)
+# ─────────────────────────────────────────────────────────────
+  - id: 2
+    name: program-evaluator
+    status: DONE
+    dependencies: [1]
+    prompt: |
+      Implement `scripts/eval_program.py`:
+        • Accepts HackerOne/Bugcrowd policy URL.
+        • Scrapes last-updated date, reward range, scope breadth.
+        • Asks OpenAI "Should we engage? Rate 1-10 and justify."
+        • Prints verdict and saves to `bountybot/data/program_score.json`.
+    output: scripts/eval_program.py
+
+# ─────────────────────────────────────────────────────────────
+# 1  Project scaffold & governance
+# ─────────────────────────────────────────────────────────────
+  - id: 3
+    name: initialize-project
+    status: DONE
+    dependencies: [1]
+    prompt: |
+      Generate a Python package skeleton:
+        directories: bountybot/, plugins/, scripts/, tests/, reports/, wordlists/, docs/
+        core modules: recon.py, scanner.py, exploits.py, post_exploit.py, report.py
+        add Black + flake8 configs and pre-commit hook
+        include Dockerfile & docker-compose.yml
+    output: scaffold/
+
+  - id: 4
+    name: create-config
+    status: DONE
+    dependencies: [1, 3]
+    prompt: |
+      Create `config.yaml` with sections:
+        openai:
+          model: gpt-4
+        risk_budget:
+          daily_request_cap: 5000
+          high_risk_confirm: true
+        scope:
+          targets: [https://example.com]
+          out_of_scope: [https://admin.example.com]
+        scan_options:
+          sqlmap: true
+          zap: true
+          burp: true
+          playwright: true
+    output: config.yaml
+
+# ─────────────────────────────────────────────────────────────
+# 2  Auto-notes module
+# ─────────────────────────────────────────────────────────────
+  - id: 5
+    name: notes-module
+    status: DONE
+    dependencies: [3]
+    prompt: |
+      Create `bountybot/utils/notes.py`:
+        • append_note(text) ➜ timestamp and save to docs/notes.md
+        • view_notes() returns last N lines
+      Update README to mention "notes.md" workflow.
+    output:
+      - bountybot/utils/notes.py
+      - docs/notes.md
+
+# ─────────────────────────────────────────────────────────────
+# 3  Recon & word-list generation
+# ─────────────────────────────────────────────────────────────
+  - id: 5
+    name: recon-module
+    status: DONE
+    prompt: |
+      Implement `bountybot/recon.py`:
+        • Passive recon: WHOIS, crt.sh, github-dorks (use GitHub API if token present)
+        • Active recon: run Amass/Subfinder, Nmap
+        • Crawling: Playwright headless, store discovered URLs & params
+        • Custom JS parser to pull words → generate target-specific wordlist
+          and save to wordlists/{host}-params.txt
+        • Write full results to data/recon.json & summary via OpenAI to data/recon_summary.txt
+    output: bountybot/recon.py
+
+# ─────────────────────────────────────────────────────────────
+# 4  Scanning (ZAP + Burp)
+# ─────────────────────────────────────────────────────────────
+  - id: 6
+    name: scanner-module
+    status: DONE
+    prompt: |
+      Implement `bountybot/scanner.py`:
+        • For each endpoint in recon.json
+            ‣ call OWASP ZAP API active scan
+            ‣ call Burp Suite REST API passive+active scan (if burp=true)
+            ‣ optional sqlmap for param URLs
+        • Merge findings, tag severity via OpenAI function call
+        • Save unified results to data/scan_results.json
+        • Save human-readable Markdown to data/scan_report.md
+    output: bountybot/scanner.py
+
+# ─────────────────────────────────────────────────────────────
+# 5  Exploitation & AI-payload loop
+# ─────────────────────────────────────────────────────────────
+  - id: 7
+    name: exploits-module
+    status: DONE
+    prompt: |
+      Implement `bountybot/exploits.py`:
+        • Read prioritized scan_results.json
+        • For each vuln type:
+            SQLi  → verify & extract 1 row
+            XSS   → Playwright inject, detect alert() or DOM mutation
+            SSRF  → interact.sh canary
+            IDOR  → iterate IDs, compare responses
+        • AI loop: on failure ask OpenAI for next payload mutation (max 3 tries)
+        • Log attempts to data/exploit_log.json
+    output: bountybot/exploits.py
+
+# ─────────────────────────────────────────────────────────────
+# 6  Post-Exploitation & Cleanup
+# ─────────────────────────────────────────────────────────────
+  - id: 8
+    name: post-exploit
+    status: DONE
+    prompt: |
+      Create `bountybot/post_exploit.py`:
+        • If shell/data acquired, capture minimal PoC evidence
+        • Ask OpenAI for recommended cleanup; execute deletions if confirmed
+        • Save cleanup steps to data/cleanup.txt
+    output: bountybot/post_exploit.py
+
+# ─────────────────────────────────────────────────────────────
+# 7  Reporting
+# ─────────────────────────────────────────────────────────────
+  - id: 9
+    name: report-generator
+    status: DONE
+    prompt: |
+      Implement `bountybot/report.py`:
+        • Combine recon_summary, scan_report, exploit_log, cleanup
+        • Use OpenAI to draft Markdown report w/ CVSS & remediation
+        • Convert to PDF (pandoc) and save to reports/{timestamp}_report.{md,pdf}
+    output: bountybot/report.py
+
+# ─────────────────────────────────────────────────────────────
+# 8  CLI Entrypoint with kill-switch & budgets
+# ─────────────────────────────────────────────────────────────
+  - id: 10
+    name: cli-entrypoint
+    status: DONE
+    prompt: |
+      Create `scripts/bountybot.py` CLI (use Typer or Click):
+        commands: recon, scan, exploit, cleanup, report, full
+        global flags:
+          --kill-switch   instantly stops all threads & exits
+          --skip …        skip phases
+          --only …        run single phase
+        integrate budget_guard() before each OpenAI call
+    output: scripts/bountybot.py
+
+# ─────────────────────────────────────────────────────────────
+# 9  Testing
+# ─────────────────────────────────────────────────────────────
+  - id: 11
+    name: write-tests
+    status: DONE
+    prompt: |
+      Under tests/ write pytest cases:
+        • secrets loader error when key absent
+        • recon: mock HTTP, verify recon.json
+        • scanner: mock ZAP/Burp APIs
+        • exploits: mock requests & playwright
+        • budget_guard logic
+    output: tests/
+
+# ─────────────────────────────────────────────────────────────
+# 10  Telemetry & Cost Dashboard
+# ─────────────────────────────────────────────────────────────
+  - id: 12
+    name: telemetry-module
+    status: DONE
+    prompt: |
+      Implement `bountybot/telemetry.py`:
+        • Track HTTP requests, OpenAI tokens, scan counts
+        • Expose `telemetry.increment(metric, value=1)`
+        • Nightly job (`scripts/telemetry_report.py`) prints JSON & Markdown summary
+    output:
+      - bountybot/telemetry.py
+      - scripts/telemetry_report.py
+
+# ─────────────────────────────────────────────────────────────
+# 11  Documentation & Community
+# ─────────────────────────────────────────────────────────────
+  - id: 13
+    name: documentation
+    status: DONE
+    prompt: |
+      Draft README.md + docs/architecture.md + docs/CONTRIBUTING.md:
+        • Explain roadmap sections, plugin system, risk budget, kill-switch
+        • Include quick-start, Docker usage, and CI badge placeholder
+    output:
+      - README.md
+      - docs/architecture.md
+      - docs/CONTRIBUTING.md
+
+# ─────────────────────────────────────────────────────────────
+# 14  CI/CD Pipeline
+# ─────────────────────────────────────────────────────────────
+  - id: 14
+    name: ci-cd-pipeline
+    status: DONE
+    dependencies: [11]
+    prompt: |
+      Create GitLab CI pipeline (.gitlab-ci.yml):
+        • Configure Poetry and dependencies
+        • Run pre-commit hooks and tests
+        • Build and push Docker image
+        • Include GitLab security templates
+        • Configure nightly recon job
+    output: .gitlab-ci.yml

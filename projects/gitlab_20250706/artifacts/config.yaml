@@ -1,0 +1,137 @@
+# GitLab Bug Bounty Testing Configuration
+
+# Target Information
+target:
+  name: GitLab
+  base_url: https://gitlab.com
+  api_url: https://gitlab.com/api/v4
+  in_scope_domains:
+    - gitlab.com
+    - registry.gitlab.com
+    - packages.gitlab.com
+    - version.gitlab.com
+    - docs.gitlab.com
+  out_of_scope_domains:
+    - about.gitlab.com
+    - customers.gitlab.com
+    - forum.gitlab.com
+    - handbook.gitlab.com
+    - partners.gitlab.com
+    - shop.gitlab.com
+    - support.gitlab.com
+    - tanuki.gitlab.com
+
+# Quick Wins Focus
+quick_wins:
+  - name: Profile IDOR
+    priority: high
+    endpoints:
+      - /api/v4/user
+      - /profile
+      - /account
+  
+  - name: Project Settings
+    priority: high
+    endpoints:
+      - /api/v4/projects
+      - /projects/*/settings
+  
+  - name: Upload Features
+    priority: high
+    endpoints:
+      - /uploads
+      - /api/v4/projects/*/uploads
+
+# Testing Focus Areas
+focus_areas:
+  - name: Authentication/Authorization
+    priority: critical
+    components:
+      - Login Systems
+      - OAuth Flow
+      - 2FA Implementation
+      - Session Management
+  
+  - name: Pipeline Security
+    priority: critical
+    components:
+      - CI/CD Configuration
+      - Job Execution
+      - Artifacts
+      - Variables Management
+  
+  - name: Token Management
+    priority: critical
+    components:
+      - Access Tokens
+      - Deploy Tokens
+      - Pipeline Tokens
+      - OAuth Tokens
+  
+  - name: Container Registry
+    priority: high
+    components:
+      - Authentication
+      - Authorization
+      - Image Management
+      - Vulnerability Scanning
+
+# Testing Tools Configuration
+tools:
+  recon:
+    passive_only: true  # Start with passive recon only
+    subdomain_enumeration:
+      - amass -passive
+      - subfinder
+      - assetfinder
+    historical:
+      - waybackurls
+      - gau
+    technology_detection:
+      - wappalyzer
+      - whatweb
+  
+  scanning:
+    rate_limits:
+      requests_per_second: 10
+      max_concurrent: 5
+      delay_between_tests: 2
+    vulnerability_scanners:
+      - zap
+      - nuclei
+    api_testing:
+      - postman
+      - burp
+  
+  documentation:
+    evidence_required:
+      - screenshots
+      - http_logs
+      - impact_description
+      - reproduction_steps
+    report_template: templates/report.md
+
+# Test Account Management
+test_accounts:
+  - type: free
+    count: 2
+  - type: premium
+    count: 1  # Request needed
+  - type: ultimate
+    count: 1  # Request needed
+
+# Project Organization
+project_structure:
+  - recon/
+    - passive_results/
+    - wayback_data/
+    - technology_stack.md
+  - quick_wins/
+    - profile_tests/
+    - project_settings/
+    - upload_features/
+  - focus_areas/
+    - auth_tests/
+    - pipeline_tests/
+    - token_tests/
+    - registry_tests/ 

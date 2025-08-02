@@ -1,0 +1,10 @@
+{
+    "monthly_budget": 100.0,
+    "current_month": "2025-07",
+    "current_spend": 0.0,
+    "api_costs": {
+        "openai": 0.002,
+        "google_cloud": 0.001,
+        "aws": 0.0001
+    }
+}

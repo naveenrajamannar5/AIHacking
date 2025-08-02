@@ -1,0 +1,4 @@
+# Environment variable files
+.env
+# Example env included
+!env.example 

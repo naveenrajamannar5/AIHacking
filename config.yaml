@@ -1,0 +1,152 @@
+# AIHacking Configuration File
+
+# OpenAI Settings
+openai:
+  model: gpt-4
+  temperature: 0.7
+  max_tokens: 2000
+
+# Risk Management
+risk_budget:
+  daily_request_cap: 5000
+  high_risk_confirm: true
+  severity_thresholds:
+    critical: 90  # Minimum confidence % to report critical findings
+    high: 80
+    medium: 70
+    low: 60
+  auto_stop_triggers:
+    max_critical_findings: 3
+    max_high_findings: 5
+    max_requests_per_second: 10
+
+# Target Scope
+scope:
+  targets: 
+    - https://example.com
+  out_of_scope:
+    - https://admin.example.com
+    - https://internal.example.com
+  excluded_paths:
+    - /admin/*
+    - /internal/*
+    - /dev/*
+
+# Scanning Options
+scan_options:
+  sqlmap: true
+  zap: true
+  burp: true
+  playwright: true
+  passive_only: false
+  screenshot_on_finding: true
+  max_depth: 3
+  auth_required: false
+
+# Reporting
+report:
+  format: markdown
+  include_screenshots: true
+  severity_threshold: medium
+  output_dir: reports/
+
+# Telemetry
+telemetry:
+  enabled: true
+  metrics_file: data/metrics.json
+  log_level: info
+
+# OpenAI Configuration
+openai:
+  api_key: ${OPENAI_API_KEY}  # Load from environment variable
+  model: gpt-3.5-turbo        # Default model
+  max_tokens: 2000            # Maximum tokens per request
+  temperature: 0.7            # Creativity vs determinism (0.0-1.0)
+  timeout: 30                 # API request timeout in seconds
+  retry:
+    max_attempts: 3           # Maximum retry attempts
+    backoff_factor: 2         # Exponential backoff factor
+
+# Risk Budget Controls
+risk_budget:
+  max_requests_per_second: 10    # Rate limiting for requests
+  max_concurrent_scans: 3        # Maximum parallel scans
+  resource_limits:
+    max_memory_mb: 1024         # Maximum memory usage per scan
+    max_cpu_percent: 75         # Maximum CPU usage percentage
+    max_scan_duration: 3600     # Maximum scan duration in seconds
+
+# Target Scope Definition
+scope:
+  target_urls:
+    - pattern: "*.example.com"    # Target domain pattern
+      exclude:
+        - "*.staging.example.com" # Exclude staging environments
+        - "legacy.example.com"    # Exclude legacy systems
+  
+  allowed_methods:               # HTTP methods to use
+    - GET
+    - POST
+    - PUT
+    - DELETE
+  
+  authentication:
+    enabled: true               # Enable authenticated scanning
+    auth_type: "bearer"         # Authentication type (bearer, basic, oauth2)
+    token_header: "Authorization"
+    token_prefix: "Bearer"
+    
+  sensitive_endpoints:          # Extra care for sensitive endpoints
+    - pattern: "/api/admin/*"
+      extra_validation: true
+      rate_limit: 5
+    - pattern: "/api/payment/*"
+      extra_validation: true
+      rate_limit: 2
+      
+  blacklist:                    # Never scan these
+    - pattern: "*/healthcheck"
+    - pattern: "*/metrics"
+    - pattern: "*/backup"
+
+# Scanner Configuration
+scanner:
+  user_agent: "AIHacking-Scanner/1.0"  # Custom user agent
+  timeout:
+    connect: 10                        # Connection timeout in seconds
+    read: 30                          # Read timeout in seconds
+    
+  headers:                            # Default headers to include
+    Accept: "application/json"
+    X-Scanner-ID: "${SCANNER_ID}"     # Identification header
+    
+  proxy:
+    enabled: false                    # Enable proxy support
+    http: "http://proxy:8080"         # HTTP proxy
+    https: "http://proxy:8080"        # HTTPS proxy
+    bypass: ["localhost", "127.0.0.1"] # Proxy bypass list
+    
+  tls:
+    verify: true                      # Verify SSL certificates
+    min_version: "TLS1.2"            # Minimum TLS version
+    
+  plugins:
+    enabled:                          # Active plugins
+      - xss_scanner
+      - sqli_detector
+      - ssrf_checker
+      - jwt_analyzer
+    disabled:                         # Disabled plugins
+      - dos_tester
+      - brute_force
+      
+  reporting:
+    format: "json"                    # Report format
+    output_dir: "./reports"          # Report output directory
+    include_evidence: true           # Include request/response evidence
+    redact_sensitive: true           # Redact sensitive data
+    
+  cache:
+    enabled: true                    # Enable response caching
+    max_size_mb: 100                # Maximum cache size
+    ttl_seconds: 3600               # Cache TTL in seconds 

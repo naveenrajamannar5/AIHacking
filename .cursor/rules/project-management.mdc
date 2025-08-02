@@ -1,0 +1,396 @@
+---
+alwaysApply: true
+---
+
+# Project Management Guidelines
+
+## Project Creation and Organization
+
+### Creating a New Project
+```bash
+# Basic project creation
+python scripts/bountybot.py project new "Program Name" --platform hackerone
+
+# With scope definition
+python scripts/bountybot.py project new "Program Name" --platform hackerone --scope example.com,api.example.com
+
+# Create and start testing immediately
+python scripts/bountybot.py full example.com --project "Program Name"
+```
+
+### Project Directory Structure
+Each bug bounty target gets its own timestamped directory:
+```
+projects/
+└── program_name_20240315/    # Unique directory with timestamp
+    ├── recon/               # Reconnaissance data
+    │   ├── domains.json     # Discovered domains
+    │   ├── endpoints.json   # API endpoints
+    │   └── assets.json      # Asset inventory
+    │
+    ├── scans/              # Vulnerability scan results
+    │   ├── zap/            # ZAP scan results
+    │   ├── burp/           # Burp scan results
+    │   └── sqlmap/         # SQLMap outputs
+    │
+    ├── exploits/           # Proof of concepts
+    │   ├── xss/            # XSS exploits
+    │   ├── sqli/           # SQL injection exploits
+    │   └── poc.json        # Exploit tracking
+    │
+    ├── evidence/           # Screenshots and logs
+    │   ├── screenshots/     # Visual evidence
+    │   ├── requests/        # HTTP logs
+    │   └── artifacts/       # Other evidence
+    │
+    ├── reports/            # Generated reports
+    │   ├── report.md       # Markdown report
+    │   └── report.pdf      # PDF version
+    │
+    ├── notes/              # Manual notes
+    │   └── README.md       # Auto-updated notes
+    │
+    ├── artifacts/          # Other project files
+    │   ├── scripts/        # Custom scripts
+    │   └── tools/          # Project-specific tools
+    │
+    └── project.json        # Project metadata
+```
+
+## Project Commands
+
+### Basic Project Management
+```bash
+# List all projects
+python scripts/bountybot.py project list
+
+# Add a note to project
+python scripts/bountybot.py project note "Program Name" "Found XSS in login form"
+
+# Archive a completed project
+python scripts/bountybot.py project archive "Program Name"
+```
+
+### Running Tools on Projects
+
+1. **Reconnaissance**
+```bash
+# Run recon and save in project directory
+python scripts/bountybot.py recon example.com --project "Program Name"
+
+# Results saved in: projects/program_name_YYYYMMDD/recon/
+```
+
+2. **Vulnerability Scanning**
+```bash
+# Run scans using project's recon data
+python scripts/bountybot.py scan --project "Program Name"
+
+# Results saved in: projects/program_name_YYYYMMDD/scans/
+```
+
+3. **Exploitation**
+```bash
+# Try exploits using project's scan results
+python scripts/bountybot.py exploit --project "Program Name"
+
+# Results saved in: projects/program_name_YYYYMMDD/exploits/
+```
+
+4. **Post-Exploitation**
+```bash
+# Cleanup and evidence collection
+python scripts/bountybot.py cleanup --project "Program Name"
+
+# Evidence saved in: projects/program_name_YYYYMMDD/evidence/
+```
+
+5. **Reporting**
+```bash
+# Generate project-specific report
+python scripts/bountybot.py report --project "Program Name"
+
+# Report saved in: projects/program_name_YYYYMMDD/reports/
+```
+
+### Full Pipeline with Project
+```bash
+# Run everything
+python scripts/bountybot.py full example.com --project "Program Name"
+
+# Skip certain phases
+python scripts/bountybot.py full example.com --project "Program Name" --skip cleanup,report
+
+# Run only specific phases
+python scripts/bountybot.py full example.com --project "Program Name" --only recon,scan
+```
+
+## Project Metadata
+The `project.json` file tracks project information:
+```json
+{
+    "name": "Program Name",
+    "platform": "hackerone/bugcrowd",
+    "created_at": "2024-03-15T10:30:00",
+    "scope": [
+        "example.com",
+        "*.example.com"
+    ],
+    "status": "active",
+    "statistics": {
+        "vulnerabilities_found": 0,
+        "scans_completed": 0,
+        "last_activity": "2024-03-15T10:30:00"
+    }
+}
+```
+
+## Project Notes
+The `notes/README.md` file is automatically maintained:
+```markdown
+# Program Name Bug Bounty Notes
+
+## Project Overview
+- Program: Example Program
+- Platform: HackerOne
+- Created: 2024-03-15
+
+## Scope
+- example.com
+- *.example.com
+
+## Timeline
+- 2024-03-15 10:30 - Project initialized
+- 2024-03-15 11:45 - Found XSS in login form
+
+## Findings
+<!-- Document vulnerabilities here -->
+
+## Todo
+- [ ] Initial reconnaissance
+- [ ] Scope analysis
+- [ ] Vulnerability scanning
+- [ ] Manual testing
+```
+
+## Best Practices
+
+1. **Project Organization**
+   - Create one project per bug bounty program
+   - Use descriptive project names
+   - Keep notes updated
+   - Archive completed projects
+
+2. **Data Management**
+   - Store all project files in its directory
+   - Use appropriate subdirectories
+   - Maintain clear documentation
+   - Clean up temporary files
+
+3. **Workflow**
+   - Start with project creation
+   - Run tools with --project flag
+   - Document findings immediately
+   - Generate reports regularly
+
+4. **Maintenance**
+   - Archive inactive projects
+   - Backup project data
+   - Clean up old evidence
+   - Update documentation
+# Project Management Guidelines
+
+## Project Creation and Organization
+
+### Creating a New Project
+```bash
+# Basic project creation
+python scripts/bountybot.py project new "Program Name" --platform hackerone
+
+# With scope definition
+python scripts/bountybot.py project new "Program Name" --platform hackerone --scope example.com,api.example.com
+
+# Create and start testing immediately
+python scripts/bountybot.py full example.com --project "Program Name"
+```
+
+### Project Directory Structure
+Each bug bounty target gets its own timestamped directory:
+```
+projects/
+└── program_name_20240315/    # Unique directory with timestamp
+    ├── recon/               # Reconnaissance data
+    │   ├── domains.json     # Discovered domains
+    │   ├── endpoints.json   # API endpoints
+    │   └── assets.json      # Asset inventory
+    │
+    ├── scans/              # Vulnerability scan results
+    │   ├── zap/            # ZAP scan results
+    │   ├── burp/           # Burp scan results
+    │   └── sqlmap/         # SQLMap outputs
+    │
+    ├── exploits/           # Proof of concepts
+    │   ├── xss/            # XSS exploits
+    │   ├── sqli/           # SQL injection exploits
+    │   └── poc.json        # Exploit tracking
+    │
+    ├── evidence/           # Screenshots and logs
+    │   ├── screenshots/     # Visual evidence
+    │   ├── requests/        # HTTP logs
+    │   └── artifacts/       # Other evidence
+    │
+    ├── reports/            # Generated reports
+    │   ├── report.md       # Markdown report
+    │   └── report.pdf      # PDF version
+    │
+    ├── notes/              # Manual notes
+    │   └── README.md       # Auto-updated notes
+    │
+    ├── artifacts/          # Other project files
+    │   ├── scripts/        # Custom scripts
+    │   └── tools/          # Project-specific tools
+    │
+    └── project.json        # Project metadata
+```
+
+## Project Commands
+
+### Basic Project Management
+```bash
+# List all projects
+python scripts/bountybot.py project list
+
+# Add a note to project
+python scripts/bountybot.py project note "Program Name" "Found XSS in login form"
+
+# Archive a completed project
+python scripts/bountybot.py project archive "Program Name"
+```
+
+### Running Tools on Projects
+
+1. **Reconnaissance**
+```bash
+# Run recon and save in project directory
+python scripts/bountybot.py recon example.com --project "Program Name"
+
+# Results saved in: projects/program_name_YYYYMMDD/recon/
+```
+
+2. **Vulnerability Scanning**
+```bash
+# Run scans using project's recon data
+python scripts/bountybot.py scan --project "Program Name"
+
+# Results saved in: projects/program_name_YYYYMMDD/scans/
+```
+
+3. **Exploitation**
+```bash
+# Try exploits using project's scan results
+python scripts/bountybot.py exploit --project "Program Name"
+
+# Results saved in: projects/program_name_YYYYMMDD/exploits/
+```
+
+4. **Post-Exploitation**
+```bash
+# Cleanup and evidence collection
+python scripts/bountybot.py cleanup --project "Program Name"
+
+# Evidence saved in: projects/program_name_YYYYMMDD/evidence/
+```
+
+5. **Reporting**
+```bash
+# Generate project-specific report
+python scripts/bountybot.py report --project "Program Name"
+
+# Report saved in: projects/program_name_YYYYMMDD/reports/
+```
+
+### Full Pipeline with Project
+```bash
+# Run everything
+python scripts/bountybot.py full example.com --project "Program Name"
+
+# Skip certain phases
+python scripts/bountybot.py full example.com --project "Program Name" --skip cleanup,report
+
+# Run only specific phases
+python scripts/bountybot.py full example.com --project "Program Name" --only recon,scan
+```
+
+## Project Metadata
+The `project.json` file tracks project information:
+```json
+{
+    "name": "Program Name",
+    "platform": "hackerone/bugcrowd",
+    "created_at": "2024-03-15T10:30:00",
+    "scope": [
+        "example.com",
+        "*.example.com"
+    ],
+    "status": "active",
+    "statistics": {
+        "vulnerabilities_found": 0,
+        "scans_completed": 0,
+        "last_activity": "2024-03-15T10:30:00"
+    }
+}
+```
+
+## Project Notes
+The `notes/README.md` file is automatically maintained:
+```markdown
+# Program Name Bug Bounty Notes
+
+## Project Overview
+- Program: Example Program
+- Platform: HackerOne
+- Created: 2024-03-15
+
+## Scope
+- example.com
+- *.example.com
+
+## Timeline
+- 2024-03-15 10:30 - Project initialized
+- 2024-03-15 11:45 - Found XSS in login form
+
+## Findings
+<!-- Document vulnerabilities here -->
+
+## Todo
+- [ ] Initial reconnaissance
+- [ ] Scope analysis
+- [ ] Vulnerability scanning
+- [ ] Manual testing
+```
+
+## Best Practices
+
+1. **Project Organization**
+   - Create one project per bug bounty program
+   - Use descriptive project names
+   - Keep notes updated
+   - Archive completed projects
+
+2. **Data Management**
+   - Store all project files in its directory
+   - Use appropriate subdirectories
+   - Maintain clear documentation
+   - Clean up temporary files
+
+3. **Workflow**
+   - Start with project creation
+   - Run tools with --project flag
+   - Document findings immediately
+   - Generate reports regularly
+
+4. **Maintenance**
+   - Archive inactive projects
+   - Backup project data
+   - Clean up old evidence
+   - Update documentation

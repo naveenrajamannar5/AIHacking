@@ -1,0 +1,16 @@
+{
+  "timestamp": "2025-07-06T07:37:14.224970",
+  "program": {
+    "platform": "hackerone",
+    "url": "https://hackerone.com/roblox/policy_scopes",
+    "program_name": "Rewards",
+    "last_updated": null,
+    "reward_range": "$500 - $614",
+    "in_scope_count": 0,
+    "out_scope_count": 0
+  },
+  "evaluation": {
+    "score": 2,
+    "justification": "I rate this bug bounty program a 2 due to the lack of in-scope targets and out-of-date information. The limited reward range and absence of any recent updates also contribute to the low score."
+  }
+}

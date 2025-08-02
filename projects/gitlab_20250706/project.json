@@ -1,0 +1,14 @@
+{
+    "name": "GitLab",
+    "platform": "hackerone",
+    "created_at": "2025-07-06T22:14:18.049006",
+    "scope": [
+        "gitlab.com,*.gitlab.com"
+    ],
+    "status": "active",
+    "statistics": {
+        "vulnerabilities_found": 0,
+        "scans_completed": 0,
+        "last_activity": "2025-07-06T22:14:18.049022"
+    }
+}

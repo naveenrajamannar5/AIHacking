@@ -1,0 +1,61 @@
+{
+  "version": "1.0",
+  "keybindings": [
+    {
+      "key": "ctrl+alt+e",
+      "command": "workbench.action.terminal.sendSequence",
+      "args": {
+        "text": "poetry run python scripts/bountybot.py eval "
+      }
+    },
+    {
+      "key": "ctrl+alt+r",
+      "command": "workbench.action.terminal.sendSequence",
+      "args": {
+        "text": "poetry run python scripts/bountybot.py recon --target "
+      }
+    },
+    {
+      "key": "ctrl+alt+s",
+      "command": "workbench.action.terminal.sendSequence",
+      "args": {
+        "text": "poetry run python scripts/bountybot.py scan"
+      }
+    },
+    {
+      "key": "ctrl+alt+x",
+      "command": "workbench.action.terminal.sendSequence",
+      "args": {
+        "text": "poetry run python scripts/bountybot.py exploit"
+      }
+    },
+    {
+      "key": "ctrl+alt+p",
+      "command": "workbench.action.terminal.sendSequence",
+      "args": {
+        "text": "poetry run python scripts/bountybot.py post"
+      }
+    },
+    {
+      "key": "ctrl+alt+g",
+      "command": "workbench.action.terminal.sendSequence",
+      "args": {
+        "text": "poetry run python scripts/bountybot.py report"
+      }
+    },
+    {
+      "key": "ctrl+alt+f",
+      "command": "workbench.action.terminal.sendSequence",
+      "args": {
+        "text": "poetry run python scripts/bountybot.py full "
+      }
+    },
+    {
+      "key": "ctrl+alt+k",
+      "command": "workbench.action.terminal.sendSequence",
+      "args": {
+        "text": "poetry run python scripts/bountybot.py --kill-switch"
+      }
+    }
+  ]
+} 
